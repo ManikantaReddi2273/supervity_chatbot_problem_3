@@ -1,0 +1,363 @@
+:root {
+  --ink: #1f2933;
+  --muted: #62707c;
+  --bg: #f7f8fa;
+  --panel: #ffffff;
+  --line: #e6eaee;
+  --accent: #2f6fed;
+  --accent-soft: #eaf1ff;
+  --user: #2f6fed;
+  --warn: #b45309;
+  --warn-bg: #fff7ed;
+  --warn-line: #fdba74;
+  --radius: 16px;
+  font-family: "Sora", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.5;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+button,
+textarea {
+  font: inherit;
+}
+
+.page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: 1rem clamp(0.85rem, 2.5vw, 1.5rem) 1.25rem;
+  background: var(--bg);
+}
+
+.topbar {
+  width: min(760px, 100%);
+  margin: 0 auto 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.brand-block {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.brand-mark {
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.65rem;
+  background: linear-gradient(145deg, #2f6fed, #5b8def);
+}
+
+.brand {
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.brand-sub {
+  margin: 0.05rem 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.ghost-btn {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 0.45rem 0.85rem;
+  cursor: pointer;
+}
+
+.ghost-btn:hover {
+  background: #f3f5f7;
+}
+
+.chat-shell {
+  width: min(760px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  gap: 0.75rem;
+  min-height: calc(100vh - 5.5rem);
+}
+
+.thread {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem;
+  overflow-y: auto;
+  min-height: 420px;
+  max-height: calc(100vh - 13.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.empty-state {
+  margin: auto;
+  text-align: center;
+  padding: 1.25rem 0.5rem;
+  max-width: 28rem;
+}
+
+.empty-state h2 {
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.7rem;
+  letter-spacing: -0.02em;
+}
+
+.empty-copy {
+  margin: 0.65rem auto 1.1rem;
+  color: var(--muted);
+}
+
+.suggestion-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.suggestion {
+  border: 1px solid var(--line);
+  background: #f8fafc;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 0.45rem 0.8rem;
+  cursor: pointer;
+  font-size: 0.86rem;
+}
+
+.suggestion:hover {
+  background: var(--accent-soft);
+  border-color: #c9d8ff;
+}
+
+.bubble {
+  max-width: min(92%, 560px);
+}
+
+.bubble-user {
+  align-self: flex-end;
+  background: var(--user);
+  color: #fff;
+  border-radius: 16px 16px 6px 16px;
+  padding: 0.75rem 0.9rem;
+}
+
+.bubble-user p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.bubble-assistant {
+  align-self: flex-start;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 16px 16px 16px 6px;
+  padding: 0.8rem 0.9rem;
+}
+
+.bubble-assistant.is-escalate {
+  background: var(--warn-bg);
+  border-color: var(--warn-line);
+}
+
+.bubble-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.55rem;
+}
+
+.pill {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  color: var(--muted);
+  background: #fff;
+}
+
+.pill-warn {
+  color: var(--warn);
+  border-color: var(--warn-line);
+  background: #fff7ed;
+}
+
+.answer-body p {
+  margin: 0 0 0.4rem;
+  white-space: pre-wrap;
+}
+
+.answer-body p:last-child {
+  margin-bottom: 0;
+}
+
+.escalate-banner strong {
+  display: block;
+  color: var(--warn);
+  margin-bottom: 0.2rem;
+  font-size: 0.92rem;
+}
+
+.escalate-banner p {
+  margin: 0;
+  color: var(--ink);
+}
+
+.sources {
+  margin-top: 0.7rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.sources summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.sources ul {
+  margin: 0.35rem 0 0;
+  padding-left: 1rem;
+}
+
+.typing {
+  align-self: flex-start;
+  display: inline-flex;
+  gap: 0.3rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 999px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+}
+
+.typing span {
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 50%;
+  background: #94a3b8;
+  animation: bounce 1s infinite ease-in-out;
+}
+
+.typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.composer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.6rem;
+  align-items: end;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.65rem;
+}
+
+.composer textarea {
+  width: 100%;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  min-height: 2.8rem;
+  padding: 0.3rem 0.35rem;
+}
+
+.composer button {
+  border: none;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.composer button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.error-banner {
+  margin: 0;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  background: #fff1f0;
+  color: #9f1239;
+  border: 1px solid #fecdd3;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes bounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  40% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .composer {
+    grid-template-columns: 1fr;
+  }
+
+  .composer button {
+    width: 100%;
+  }
+
+  .thread {
+    max-height: calc(100vh - 15rem);
+  }
+}
