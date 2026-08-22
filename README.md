@@ -1,26 +1,86 @@
-# CloudDesk Support AI Employee (Problem 3)
+# Supervity Support AI Employee (Problem 3)
 
-Tier-1 triage chatbot for a fictional SaaS product (**CloudDesk**).
+Tier-1 triage chatbot branded as **Supervity** for a fictional SaaS help desk.
 
-Classifies tickets → answers FAQs with RAG (Pinecone) → escalates with a visible reason when confidence is low → keeps conversation memory in Supabase.
+Classifies tickets → answers FAQs with RAG (Pinecone) → redirects out-of-scope politely → keeps conversation memory in Supabase.
 
-## Stack
+---
 
-| Layer | Tech |
-|-------|------|
-| Frontend | React + Vite |
-| Backend | FastAPI |
-| Vector RAG | Pinecone + OpenAI `text-embedding-3-small` (1024) |
-| Chat LLM | OpenAI `gpt-4o-mini` |
-| Conversations | Supabase Postgres (`messages` table only) |
+## Tech stack and architecture — what we used and why
 
-No LangChain. No auth. No agent dashboard.
+### Stack overview
+
+| Layer | Technology | Why we chose it |
+|-------|------------|-----------------|
+| **Backend API** | FastAPI (Python) | Fast to build, clear REST endpoints, easy Swagger demo (`/docs`), great for AI orchestration without heavy frameworks |
+| **Frontend** | React + Vite | Simple modern chat UI, hot reload, lightweight SPA for end-to-end demo |
+| **LLM** | OpenAI `gpt-4o-mini` | Cheap/fast for classification + conversational rewriting of FAQ answers |
+| **Embeddings** | OpenAI `text-embedding-3-small` (1024 dims) | Strong semantic search for a small KB; dimension matches our Pinecone index |
+| **Vector DB (RAG)** | Pinecone | Managed vector search; easy ingest + top-k retrieval for grounded FAQ answers |
+| **Conversation DB** | Supabase (Postgres only) | Simple persistence for chat history / memory; no Auth/Realtime needed |
+| **Orchestration** | Plain Python (no LangChain) | Keeps the pipeline inspectable and easy to explain in a 5-minute demo |
+
+### Architecture
+
+```
+┌────────────────────────────┐
+│  React + Vite Chat UI      │
+│  (conversation thread,     │
+│   category, sources)       │
+└─────────────┬──────────────┘
+              │ POST /chat
+              ▼
+┌────────────────────────────┐
+│  FastAPI                   │
+│  1. Load chat history      │
+│  2. Classify intent        │
+│  3. Retrieve KB (Pinecone) │
+│  4. Answer or redirect     │
+│  5. Save turns             │
+└──────┬──────────────┬──────┘
+       │              │
+       ▼              ▼
+┌─────────────┐  ┌─────────────────┐
+│  Pinecone   │  │  Supabase       │
+│  FAQ vectors│  │  messages table │
+│  (RAG)      │  │  (memory only)  │
+└─────────────┘  └─────────────────┘
+```
+
+### Request flow (one chat turn)
+
+1. UI sends `{ message, conversation_id }` to FastAPI  
+2. Backend loads last **10** messages from Supabase (conversation memory)  
+3. OpenAI classifies into `billing` / `technical` / `account_access` / `other`  
+4. Query is embedded and searched in Pinecone (`top_k = 3`) — semantic RAG  
+5. If `other` → polite support-only redirect  
+6. If in-scope + chunks found → LLM rewrites a plain-text grounded answer  
+7. Both user + assistant turns are saved to Supabase  
+
+### Design tradeoffs (why this shape)
+
+- **No LangChain:** fewer abstractions, easier to debug/explain; direct OpenAI + Pinecone calls are enough for this scope  
+- **Pinecone over local FAISS:** managed, demo-friendly, clear RAG story for assessment  
+- **Supabase only for messages:** avoids overbuilding auth/CRM; still proves conversation memory  
+- **React talks only to FastAPI:** secrets (OpenAI/Pinecone/Supabase service role) stay on the server  
+- **Plain-text answers:** UI stays user-friendly (no raw markdown `**` from docs)  
+
+### Mapping to Problem 3 requirements
+
+| Requirement | How the architecture delivers it |
+|-------------|----------------------------------|
+| Classify ≥ 3 categories | FastAPI + OpenAI classifier |
+| FAQ answers via RAG | KB markdown → embeddings → Pinecone retrieve → grounded answer |
+| Low-confidence / out-of-scope handling | `other` / no-match paths return a clear support-only redirect |
+| Simple chat UI | React + Vite single chat page with multi-turn `conversation_id` |
+
+---
 
 ## Features (assessment requirements)
 
 1. **Classify** into `billing` / `technical` / `account_access` (+ `other`)
 2. **RAG FAQ answers** grounded in `knowledge_base/`
-3. **Escalate** on low confidence / out-of-scope with a **visible reason**
+3. **Out-of-scope handling** with a clear redirect (off-topic → support-only reply)
 4. **Simple chat UI** with full thread + multi-turn `conversation_id` memory
 
 ## Project layout
@@ -80,26 +140,38 @@ User message
   → load last 10 messages (Supabase memory)
   → classify category (OpenAI)
   → semantic search top-3 chunks (Pinecone)
-  → if score < 0.45 or category=other → escalate + reason
-  → else grounded answer from history + KB
+  → if category=other → polite support-only redirect
+  → if in-scope + chunks retrieved → grounded plain-text answer
   → save both turns to Supabase
 ```
+
+## Confidence threshold
+
+| Setting | Value |
+|---------|--------|
+| `CONFIDENCE_THRESHOLD` | **0.20** (in `backend/.env`) |
+
+Notes:
+- Config default fallback is also **0.20** if the env var is missing.
+- For in-scope categories (`billing` / `technical` / `account_access`), if Pinecone returns chunks the bot **answers from those chunks** (score is not used as a hard reject gate).
+- RAG `top_k` = **3**; chat history = last **10** messages.
 
 ## Demo checklist
 
 1. “How do I reset my password?” → `account_access` + answer + sources  
 2. “What is your refund policy?” → `billing` + answer  
 3. Follow-up: “And how long is the reset link valid?” → uses history  
-4. Out-of-scope legal/competitor ask → escalate with visible reason  
+4. Out-of-scope ask (e.g. politics/trivia) → polite support-only redirect  
 
 ## Assumptions
 
-- Product is fictional **CloudDesk**
+- Assistant brand is **Supervity**; KB FAQs describe the fictional product help content
 - KB lives in-repo under `knowledge_base/`
-- Confidence threshold default **0.45**; RAG `top_k` **3**; history **10** messages
+- Confidence threshold **0.20**; RAG `top_k` **3**; history **10** messages
 - Hybrid chunking: Markdown `##` sections, recursive split only if section &gt; 1200 chars
 - Supabase is **conversation storage only** (service role on server)
 - Frontend never talks to Pinecone/Supabase directly
+- Answers are plain text (no markdown `**` in the UI)
 
 ## Scripts
 
@@ -109,10 +181,3 @@ User message
 | `backend/scripts/smoke_test_query.py` | Retrieval smoke-test |
 | `backend/scripts/smoke_test_supabase.py` | Memory write/read smoke-test |
 | `backend/scripts/smoke_test_chat.py` | Full chat pipeline smoke-test |
-
-## Docs in this repo
-
-- `PROBLEM_3_Customer_Support_AI_Employee.md`
-- `TECH_STACK.md`
-- `IMPLEMENTATION_PLAN.md`
-- `backend/README.md`

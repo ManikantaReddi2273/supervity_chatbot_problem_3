@@ -35,8 +35,8 @@ class Settings:
     recursive_chunk_overlap: int = 150
     chat_history_limit: int = 10
     rag_top_k: int = 3
-    # Smoke-test tops ~0.51–0.66; short/typo queries often ~0.22–0.40
-    confidence_threshold: float = 0.28
+    # Env default: 0.20 (see backend/.env). Fallback if unset:
+    confidence_threshold: float = 0.20
 
 
 @lru_cache(maxsize=1)
@@ -76,5 +76,5 @@ def get_settings() -> Settings:
         ).resolve(),
         chat_history_limit=int(os.getenv("CHAT_HISTORY_LIMIT", "10")),
         rag_top_k=int(os.getenv("RAG_TOP_K", "3")),
-        confidence_threshold=float(os.getenv("CONFIDENCE_THRESHOLD", "0.28")),
+        confidence_threshold=float(os.getenv("CONFIDENCE_THRESHOLD", "0.20")),
     )
