@@ -1,3 +1,5 @@
+"""Orchestrates one chat turn: memory → classify → retrieve → answer/redirect → save."""
+
 from __future__ import annotations
 
 import re
@@ -88,7 +90,9 @@ def handle_chat(
         )
 
     category = classify_message(settings, cleaned)
-    if category == "other" and history:
+    # Only inherit prior category for short follow-ups ("how long is that link?").
+    # Never overwrite clear out-of-scope asks (politics, poems, etc.).
+    if category == "other" and history and _is_likely_follow_up(cleaned):
         prior = _last_support_category(history)
         if prior:
             category = prior
@@ -188,6 +192,34 @@ def _is_small_talk(message: str) -> bool:
     return bool(_SMALL_TALK_RE.match(message))
 
 
+_FOLLOW_UP_RE = re.compile(
+    r"\b("
+    r"that|this|it|those|these|the\s+link|how\s+long|what\s+about|"
+    r"and\s+(for|about)|also|same|above|previous"
+    r")\b",
+    re.IGNORECASE,
+)
+
+_CLEARLY_OUT_OF_SCOPE_RE = re.compile(
+    r"\b("
+    r"prime\s*minister|president|poem|poetry|weather|cricket|football|"
+    r"girlfriend|boyfriend|homework|recipe|joke|who\s+is|write\s+(me\s+)?a|"
+    r"capital\s+of|movie|celebrity|sports"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
+def _is_likely_follow_up(message: str) -> bool:
+    """True only for short contextual follow-ups, not trivia/off-topic asks."""
+    text = (message or "").strip()
+    if len(text) > 120:
+        return False
+    if _CLEARLY_OUT_OF_SCOPE_RE.search(text):
+        return False
+    return bool(_FOLLOW_UP_RE.search(text))
+
+
 def _decide(
     *,
     settings: Settings,
@@ -199,7 +231,7 @@ def _decide(
 ) -> tuple[Action, str | None, str | None, list[str]]:
     if category == "other":
         return (
-            "answer",
+            "escalate",
             SCOPE_REDIRECT_REPLY,
             "Outside primary support categories",
             [],

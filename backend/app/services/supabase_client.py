@@ -1,3 +1,5 @@
+"""Creates the server-side Supabase client (service role) for message storage."""
+
 from __future__ import annotations
 
 from functools import lru_cache

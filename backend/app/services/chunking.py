@@ -1,3 +1,5 @@
+"""Splits FAQ markdown into chunks (## sections, recursive fallback if too long)."""
+
 from __future__ import annotations
 
 import hashlib

@@ -1,3 +1,5 @@
+"""Loads local knowledge_base/*.md FAQ files before chunking and Pinecone ingest."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass

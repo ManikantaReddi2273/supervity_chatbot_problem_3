@@ -1,6 +1,7 @@
 import type { UiMessage } from "../types";
 
-function categoryLabel(category?: string) {
+function categoryLabel(category?: string, action?: string) {
+  if (action === "escalate") return "Escalate";
   if (!category || category === "other") return null;
   return category.replaceAll("_", " ");
 }
@@ -29,15 +30,21 @@ export function MessageBubble({ message }: MessageBubbleProps) {
     );
   }
 
-  const category = categoryLabel(message.category);
-  const showSources = Boolean(message.sources && message.sources.length > 0);
+  const isEscalate = message.action === "escalate";
+  const category = categoryLabel(message.category, message.action);
+  const showSources =
+    !isEscalate && Boolean(message.sources && message.sources.length > 0);
   const body = toPlainChatText(message.content);
 
   return (
-    <article className="bubble bubble-assistant">
+    <article
+      className={`bubble bubble-assistant${isEscalate ? " is-escalate" : ""}`}
+    >
       {category && (
         <div className="bubble-meta">
-          <span className="pill">{category}</span>
+          <span className={`pill${isEscalate ? " pill-warn" : ""}`}>
+            {category}
+          </span>
         </div>
       )}
 

@@ -1,3 +1,5 @@
+"""Pinecone upsert/query helpers for FAQ vector RAG (store + retrieve chunks)."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass

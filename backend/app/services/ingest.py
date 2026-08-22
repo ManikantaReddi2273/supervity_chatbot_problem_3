@@ -1,3 +1,5 @@
+"""One-shot KB ingest pipeline: load markdown → chunk → embed → upsert to Pinecone."""
+
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass

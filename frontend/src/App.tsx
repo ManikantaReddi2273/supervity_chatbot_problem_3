@@ -50,9 +50,9 @@ export default function App() {
           content: assistantContent,
           category: result.category,
           confidence: result.confidence,
-          action: "answer",
+          action: result.action,
           sources: result.sources,
-          escalationReason: null,
+          escalationReason: result.escalation_reason,
         },
       ]);
     } catch (err) {

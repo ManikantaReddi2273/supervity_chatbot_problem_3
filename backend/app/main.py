@@ -1,3 +1,5 @@
+"""FastAPI entrypoint: exposes /health and POST /chat for the Supervity support UI."""
+
 from __future__ import annotations
 
 from fastapi import FastAPI, HTTPException

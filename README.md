@@ -22,29 +22,70 @@ Classifies tickets → answers FAQs with RAG (Pinecone) → redirects out-of-sco
 
 ### Architecture
 
+#### Overall flow diagram
+
 ```
-┌────────────────────────────┐
-│  React + Vite Chat UI      │
-│  (conversation thread,     │
-│   category, sources)       │
-└─────────────┬──────────────┘
-              │ POST /chat
-              ▼
-┌────────────────────────────┐
-│  FastAPI                   │
-│  1. Load chat history      │
-│  2. Classify intent        │
-│  3. Retrieve KB (Pinecone) │
-│  4. Answer or redirect     │
-│  5. Save turns             │
-└──────┬──────────────┬──────┘
-       │              │
-       ▼              ▼
-┌─────────────┐  ┌─────────────────┐
-│  Pinecone   │  │  Supabase       │
-│  FAQ vectors│  │  messages table │
-│  (RAG)      │  │  (memory only)  │
-└─────────────┘  └─────────────────┘
+┌──────────────────────────────────────────────────────────────────┐
+│                     React (Vite) Chat UI                         │
+│  • Show full thread (chat history)                               │
+│  • Send message + conversation_id                                │
+│  • Display category / answer / escalate + reason / sources       │
+└────────────────────────────┬─────────────────────────────────────┘
+                             │  POST /chat
+                             │  { message, conversation_id }
+                             ▼
+┌──────────────────────────────────────────────────────────────────┐
+│                         FastAPI                                  │
+│                                                                  │
+│  1. Resolve conversation_id (create if missing)                  │
+│  2. Load chat history from Supabase (memory)                     │
+│  3. Classify message → billing | technical | account_access      │
+│  4. Embed message → query Pinecone (RAG top-k)                   │
+│  5. Confidence / out-of-scope gate                               │
+│        │                                                         │
+│        ├─ high confidence + in-scope                             │
+│        │     → Answer using: history + retrieved KB chunks       │
+│        │                                                         │
+│        └─ low confidence OR out-of-scope                         │
+│              → Escalate with visible reason                      │
+│                                                                  │
+│  6. Save user + assistant turns to Supabase (update memory)      │
+│  7. Return JSON to UI                                            │
+└───────────────┬───────────────────────────────┬──────────────────┘
+                │                               │
+                ▼                               ▼
+┌───────────────────────────┐   ┌──────────────────────────────────┐
+│         Pinecone          │   │            Supabase              │
+│  Knowledge-base vectors   │   │  Conversation memory store       │
+│  (FAQ chunks + metadata)  │   │  messages by conversation_id     │
+└───────────────────────────┘   └──────────────────────────────────┘
+```
+
+#### Turn-by-turn sequence
+
+```
+User message
+    │
+    ▼
+[Load history from Supabase]  ← conversation memory
+    │
+    ▼
+[Classify category]
+    │
+    ▼
+[Retrieve KB from Pinecone]   ← RAG
+    │
+    ▼
+[Confidence gate]
+    │
+    ├── YES → [Generate grounded answer with history + KB]
+    └── NO  → [Escalate + visible reason]
+    │
+    ▼
+[Save both turns to Supabase] ← update chat history
+    │
+    ▼
+[Return response → UI shows thread]
 ```
 
 ### Request flow (one chat turn)

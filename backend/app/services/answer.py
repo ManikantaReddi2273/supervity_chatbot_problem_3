@@ -1,3 +1,5 @@
+"""LLM prompts + helpers to write plain-text grounded answers (and strip markdown)."""
+
 from __future__ import annotations
 
 import re

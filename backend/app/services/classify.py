@@ -1,3 +1,5 @@
+"""Classifies user messages into billing / technical / account_access / other."""
+
 from __future__ import annotations
 
 import json

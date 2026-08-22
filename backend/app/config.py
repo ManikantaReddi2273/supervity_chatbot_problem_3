@@ -1,3 +1,5 @@
+"""Loads env settings (OpenAI, Pinecone, Supabase) used across the backend."""
+
 from __future__ import annotations
 
 import os

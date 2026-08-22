@@ -1,3 +1,5 @@
+"""Reads/writes chat turns in Supabase so the bot keeps conversation memory."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass

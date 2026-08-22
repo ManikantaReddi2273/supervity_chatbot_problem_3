@@ -1,3 +1,5 @@
+"""Pydantic request/response models for the /chat API contract."""
+
 from __future__ import annotations
 
 from typing import Literal

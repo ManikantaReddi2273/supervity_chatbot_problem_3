@@ -1,3 +1,5 @@
+"""Creates OpenAI embeddings used for Pinecone ingest and query-time RAG search."""
+
 from __future__ import annotations
 
 from openai import OpenAI
